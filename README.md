@@ -4,7 +4,7 @@ A service that receives weather data from various sensors that report metrics su
 
 ## Goals
 
-This section lists the goals and non-goals of the project.
+Build a cloud-ready Java REST backend that ingests weather sensor telemetry, stores it in a relational database, and exposes a self-describing API for querying metrics and statistics.
 
 ### Dictionary
 
@@ -34,6 +34,11 @@ The exercise time limit does not allow a fully fledged medallion data architectu
 
 All data is collected with timezones and stored in UTC time, as standardization.
 
+### Package hierarchy
+
+For a project this size - working on a single domain - I package by layer.
+I prefer package by feature usually, as it makes easier to split services or just see the dependencies between various features and decide not to.
+
 ## How-to
 
 ### Local run
@@ -59,15 +64,45 @@ export SPRING_DATASOURCE_PASSWORD=weather_metrics
   - Adding authentication and authorization on the read endpoints. Setting up security credential on device registration (e.g. symmetryc key for an HMAC).
   - Adding security measurements on data ingestion endpoints for sensors.
   - Using security vaults (e.g. AWS secrets manager) for retrieving database credentials - that already handles secret rotations.
-- Measurement units
+- No measurement units
 - Adding new metric type still needs code change.
 - Bursty traffic handling
   - The exercise description mentioned "application can receive new metric values as the weather changes". That means bursty traffic can happen in an area of weather change.
   - Handling this is outside of the scope of this application. Splitting the application to add SQS based load leveling between data collection and data persistence would handle bursty traffic at the cost of latency for querying data.
-- No specialize timestreaming database or Postgres plugin is used.
+- No specialized timestreaming database or Postgres plugin is used.
+- CI builds the artifact, runs unit tests and static code analyzer. It should also do versioning, build docker image and deploy to Artifactory or ECR, time restrictions did not afford this.
 
 ## Next steps
 
 ### Handling bursty traffic
 
 ### Security
+
+## Notes
+
+Ramblings from someone who did not use Java since '19
+
+1. Installing Java and setting up a gradle project on Mac became so easy. A couple of lines and you get a project with spring, JDBC, Flyway and health check. Real QoL improvement.
+
+```bash
+brew install --cask temurin@21
+brew install spring-io/tap/spring-boot
+brew install --cask docker
+
+curl -G https://start.spring.io/starter.tgz \
+  -d type=gradle-project \
+  -d language=java \
+  -d javaVersion=21 \
+  -d groupId=com.example.weather \
+  -d artifactId=weather-metrics \
+  -d name=WeatherMetrics \
+  -d packageName=com.example.weather \
+  -d dependencies=web,validation,data-jdbc,flyway,postgresql,actuator,testcontainers \
+  | tar -xzf -
+```
+
+Then you realize data-jdbc adds JPA and not just JDBC. Still it is great.
+
+2. Interfaces gone for good? Last time I worked with Java we went test first. Since we needed mocking we had to create interfaces for everything. An small interfaces if you did not want pain for mocking. Now it seems the best practice is to rely on CGLIB to generate interim intefaces and classes and let Spring beans solve this. Just have to remember not using final on methods and classes.
+
+3. Modules. Forgot that each class, enum needs its separate module. Python made this much easier.
