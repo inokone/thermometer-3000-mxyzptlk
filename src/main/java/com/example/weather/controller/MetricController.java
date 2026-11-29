@@ -3,7 +3,7 @@ package com.example.weather.controller;
 import java.util.Arrays;
 import java.util.List;
 
-import com.example.weather.model.MetricDescription;
+import com.example.weather.dto.MetricDescription;
 import com.example.weather.model.MetricType;
 
 import org.springframework.web.bind.annotation.GetMapping;

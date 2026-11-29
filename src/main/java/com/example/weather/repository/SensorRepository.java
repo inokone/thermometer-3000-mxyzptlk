@@ -3,7 +3,7 @@ package com.example.weather.repository;
 import java.util.List;
 
 import com.example.weather.model.MetricType;
-import com.example.weather.model.SensorSummary;
+import com.example.weather.model.Sensor;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -19,8 +19,8 @@ public class SensorRepository {
 		this.db = jdbcClient;
 	}
 
-	public List<SensorSummary> list() {
-		return db.sql(SELECT_SENSORS).query((rs, row) -> new SensorSummary(
+	public List<Sensor> list() {
+		return db.sql(SELECT_SENSORS).query((rs, row) -> new Sensor(
 				rs.getString("sensor_id"),
 				parseMetric(rs.getString("metric_type")))).list();
 	}

@@ -1,4 +1,6 @@
 package com.example.weather.model;
 
-public record Reading(String recordedAt, Double value) {
+import java.time.Instant;
+
+public record Reading(Instant recordedAt, double value) {
 }

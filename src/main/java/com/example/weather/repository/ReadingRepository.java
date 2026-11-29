@@ -4,7 +4,7 @@ import java.time.ZoneOffset;
 import java.util.List;
 
 import com.example.weather.model.MetricType;
-import com.example.weather.model.StoredReading;
+import com.example.weather.model.Reading;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -54,8 +54,8 @@ public class ReadingRepository {
 	}
 
 	@Transactional
-	public void saveReadings(String sensorId, List<StoredReading> readings) {
-		for (StoredReading reading : readings) {
+	public void saveReadings(String sensorId, List<Reading> readings) {
+		for (Reading reading : readings) {
 			db.sql(SAVE_READINGS_SQL)
 					.param("sensorId", sensorId)
 					.param("metricValue", reading.value())

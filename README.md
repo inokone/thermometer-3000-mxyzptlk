@@ -109,4 +109,8 @@ Then you realize data-jdbc adds JPA and not just JDBC. Still it is great.
 
 3. Modules. Forgot that each class, enum needs its separate module. Python made this much easier.
 
-4. record. This is a great data type, I remember the hell of writing hashcode, equals, getters and setters just to have a class for immutable data.
+4. record. This is a great data type. I remember the hell of writing hashcode, equals, getters and setters just to have a class for immutable data.
+
+5. The new types for time seem much more explicit and usable. Instant and OffsetDateTime makes handling timezones a charm.
+
+6. Checked exceptions became a burden? Now we should only keep them, where recovery is part of normal control flow. That sounds good on one hand (less clutter), on the other hand it breaks quite some visiblity giving chance to "forgot to handle the exception, now it shows internal on the UI".
