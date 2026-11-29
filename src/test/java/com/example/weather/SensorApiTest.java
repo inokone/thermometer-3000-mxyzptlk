@@ -58,6 +58,8 @@ class SensorApiTest {
 				""")
 				.update();
 
-		mockMvc.perform(get("/api/v1/sensors")).andExpect(status().isInternalServerError());
+		mockMvc.perform(get("/api/v1/sensors"))
+				.andExpect(status().isInternalServerError())
+				.andExpect(jsonPath("$.detail").doesNotExist());
 	}
 }
