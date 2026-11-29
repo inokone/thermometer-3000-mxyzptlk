@@ -16,6 +16,8 @@ public enum MetricType {
 			List.of(AggregationType.AVG, AggregationType.MIN, AggregationType.MAX, AggregationType.SUM),
 			null);
 
+	
+	@SuppressWarnings("ImmutableEnumChecker") // Unmodifiable copy of enum constants.
 	private final List<AggregationType> aggregations;
 	private final Bounds bounds;
 
