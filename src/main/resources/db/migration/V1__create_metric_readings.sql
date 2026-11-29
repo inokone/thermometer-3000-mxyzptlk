@@ -1,4 +1,4 @@
-CREATE TABLE metric_readings (
+CREATE TABLE metric_reading (
     id BIGSERIAL PRIMARY KEY,
     sensor_id VARCHAR(100) NOT NULL,
     metric_value DOUBLE PRECISION NOT NULL,
