@@ -40,7 +40,7 @@ public enum MetricType {
 		if (!Double.isFinite(value)) {
 			return true;
 		}
-		if (bounds == null || unit != canonicalUnit) {
+		if (bounds == null) {
 			return false;
 		}
 		return value < bounds.min() || value > bounds.max();
