@@ -6,7 +6,7 @@ CREATE TABLE metric_reading (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX idx_metric_reading_sensor_time
+CREATE UNIQUE INDEX idx_metric_reading_sensor_time
     ON metric_reading (sensor_id, recorded_at);
 
 CREATE TABLE sensor_metric (

@@ -10,7 +10,9 @@ Build a cloud-ready Java REST backend that ingests weather sensor telemetry, sto
 
 Sensor - a device with a unique ID sending data through REST endpoints to the service.
 
-Metric type - the type of the metric a sensor collects (e.g. humidity, rainfall, wind speed)
+Metric type - the type of the data a sensor collects (e.g. humidity, rainfall, wind speed)
+
+Reading - a single collected data point from a Sensor
 
 ## Key decisions made during development
 
@@ -106,3 +108,5 @@ Then you realize data-jdbc adds JPA and not just JDBC. Still it is great.
 2. Interfaces gone for good? Last time I worked with Java we went test first. Since we needed mocking we had to create interfaces for everything. An small interfaces if you did not want pain for mocking. Now it seems the best practice is to rely on CGLIB to generate interim intefaces and classes and let Spring beans solve this. Just have to remember not using final on methods and classes.
 
 3. Modules. Forgot that each class, enum needs its separate module. Python made this much easier.
+
+4. record. This is a great data type, I remember the hell of writing hashcode, equals, getters and setters just to have a class for immutable data.
