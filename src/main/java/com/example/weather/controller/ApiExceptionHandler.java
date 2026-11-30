@@ -1,6 +1,5 @@
 package com.example.weather.controller;
 
-import com.example.weather.repository.SensorMetricConflictException;
 import com.example.weather.repository.UnknownStoredMetricException;
 import com.example.weather.service.InvalidReadingException;
 
@@ -19,11 +18,6 @@ public class ApiExceptionHandler {
 	@ExceptionHandler(InvalidReadingException.class)
 	public ProblemDetail handleInvalidReading(InvalidReadingException ex) {
 		return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
-	}
-
-	@ExceptionHandler(SensorMetricConflictException.class)
-	public ProblemDetail handleConflict(SensorMetricConflictException ex) {
-		return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "metric does not match the sensor.");
 	}
 
 	@ExceptionHandler(UnknownStoredMetricException.class)

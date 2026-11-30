@@ -1,4 +1,10 @@
 package com.example.weather.model;
 
-public record Sensor(String id, MetricType metric) {
+import java.util.List;
+
+public record Sensor(String id, List<MetricType> metrics) {
+
+	public Sensor {
+		metrics = List.copyOf(metrics);
+	}
 }

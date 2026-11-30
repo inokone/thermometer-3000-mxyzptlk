@@ -2,7 +2,6 @@ package com.example.weather.dto;
 
 import java.util.List;
 
-import com.example.weather.model.MetricType;
 import com.example.weather.model.Reading;
 
 import jakarta.validation.Valid;
@@ -13,7 +12,6 @@ import jakarta.validation.constraints.Size;
 
 public record CreateReadingsRequest(
 		@NotBlank @Size(max = CreateReadingsRequest.MAX_SENSOR_ID_LENGTH) String sensorId,
-		@NotNull MetricType metric,
 		@NotEmpty @Size(max = CreateReadingsRequest.MAX_BATCH) List<@NotNull @Valid ReadingInput> readings) {
 
 	public static final int MAX_BATCH = 1000;

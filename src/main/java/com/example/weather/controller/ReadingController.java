@@ -24,7 +24,7 @@ public class ReadingController {
 
 	@PostMapping
 	public ResponseEntity<Void> create(@Valid @RequestBody CreateReadingsRequest request) {
-		readings.create(request.normalizedSensorId(), request.metric(), request.toReadings());
+		readings.create(request.normalizedSensorId(), request.toReadings());
 		return ResponseEntity.status(HttpStatus.CREATED).build();
 	}
 }

@@ -33,21 +33,26 @@ class SensorApiTest {
 	}
 
 	@Test
-	void sensorsAreOrderedBySensorId() throws Exception {
+	void sensorsAreOrderedBySensorIdWithMetricsInCatalogOrder() throws Exception {
 		jdbcClient.sql("""
 				INSERT INTO sensor_metric (sensor_id, metric_type)
-				VALUES ('thermometer-2000', 'TEMPERATURE'), ('humiditymeter-1', 'HUMIDITY')
-						""")
+				VALUES ('weather-station-47', 'RAINFALL'),
+				       ('weather-station-47', 'TEMPERATURE'),
+				       ('humiditymeter-1', 'HUMIDITY')
+				""")
 				.update();
 
 		mockMvc.perform(get("/api/v1/sensors"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.length()").value(2))
 				.andExpect(jsonPath("$[0].sensorId").value("humiditymeter-1"))
-				.andExpect(jsonPath("$[0].metric").value("HUMIDITY"))
+				.andExpect(jsonPath("$[0].metrics.length()").value(1))
+				.andExpect(jsonPath("$[0].metrics[0]").value("HUMIDITY"))
 				.andExpect(jsonPath("$[0].createdAt").doesNotExist())
-				.andExpect(jsonPath("$[1].sensorId").value("thermometer-2000"))
-				.andExpect(jsonPath("$[1].metric").value("TEMPERATURE"));
+				.andExpect(jsonPath("$[1].sensorId").value("weather-station-47"))
+				.andExpect(jsonPath("$[1].metrics.length()").value(2))
+				.andExpect(jsonPath("$[1].metrics[0]").value("TEMPERATURE"))
+				.andExpect(jsonPath("$[1].metrics[1]").value("RAINFALL"));
 	}
 
 	@Test

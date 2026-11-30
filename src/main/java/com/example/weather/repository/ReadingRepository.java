@@ -1,7 +1,9 @@
 package com.example.weather.repository;
 
 import java.time.ZoneOffset;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 
 import com.example.weather.model.MetricType;
 import com.example.weather.model.Reading;
@@ -16,17 +18,13 @@ public class ReadingRepository {
 	private static final String SAVE_SENSOR_METRIC_SQL = """
 			INSERT INTO sensor_metric (sensor_id, metric_type)
 			VALUES (:sensorId, :metricType)
-			ON CONFLICT (sensor_id) DO NOTHING
-			""";
-
-	private static final String GET_SENSOR_METRIC_SQL = """
-			SELECT metric_type FROM sensor_metric WHERE sensor_id = :sensorId
+			ON CONFLICT (sensor_id, metric_type) DO NOTHING
 			""";
 
 	private static final String SAVE_READINGS_SQL = """
-			INSERT INTO metric_reading (sensor_id, metric_value, recorded_at)
-			VALUES (:sensorId, :metricValue, :recordedAt)
-			ON CONFLICT (sensor_id, recorded_at) DO UPDATE
+			INSERT INTO metric_reading (sensor_id, metric_type, metric_value, recorded_at)
+			VALUES (:sensorId, :metricType, :metricValue, :recordedAt)
+			ON CONFLICT (sensor_id, metric_type, recorded_at) DO UPDATE
 			SET metric_value = EXCLUDED.metric_value
 			""";
 
@@ -37,27 +35,21 @@ public class ReadingRepository {
 	}
 
 	@Transactional
-	public void saveSensorMetric(String sensorId, MetricType metric) {
-		int inserted = db.sql(SAVE_SENSOR_METRIC_SQL)
-				.param("sensorId", sensorId)
-				.param("metricType", metric.name())
-				.update();
-		if (inserted == 0) {
-			String stored = db.sql(GET_SENSOR_METRIC_SQL)
-					.param("sensorId", sensorId)
-					.query(String.class)
-					.single();
-			if (!metric.name().equals(stored)) {
-				throw new SensorMetricConflictException();
-			}
+	public void saveBatch(String sensorId, List<Reading> readings) {
+		Set<MetricType> metrics = EnumSet.noneOf(MetricType.class);
+		for (Reading reading : readings) {
+			metrics.add(reading.metric());
 		}
-	}
-
-	@Transactional
-	public void saveReadings(String sensorId, List<Reading> readings) {
+		for (MetricType metric : metrics) {
+			db.sql(SAVE_SENSOR_METRIC_SQL)
+					.param("sensorId", sensorId)
+					.param("metricType", metric.name())
+					.update();
+		}
 		for (Reading reading : readings) {
 			db.sql(SAVE_READINGS_SQL)
 					.param("sensorId", sensorId)
+					.param("metricType", reading.metric().name())
 					.param("metricValue", reading.value())
 					.param("recordedAt", reading.recordedAt().atOffset(ZoneOffset.UTC))
 					.update();

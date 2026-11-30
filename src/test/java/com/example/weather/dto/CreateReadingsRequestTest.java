@@ -17,23 +17,21 @@ class CreateReadingsRequestTest {
 	void normalizedSensorIdTrimsSurroundingWhitespace() {
 		CreateReadingsRequest request = new CreateReadingsRequest(
 				"  temp-monitor-3000\t ",
-				MetricType.TEMPERATURE,
-				List.of(new ReadingInput(OffsetDateTime.parse("2026-11-29T12:00:00Z"), 21.5)));
+				List.of(new ReadingInput(OffsetDateTime.parse("2026-11-29T12:00:00Z"), MetricType.TEMPERATURE, 21.5)));
 
 		assertThat(request.normalizedSensorId()).isEqualTo("temp-monitor-3000");
 	}
 
 	@Test
-	void toReadingsConvertsOffsetsToUtcInstantsInOrder() {
+	void toReadingsConvertsOffsetsToUtcInstantsAndPreservesMetricsInOrder() {
 		CreateReadingsRequest request = new CreateReadingsRequest(
 				"temp-monitor-3000",
-				MetricType.TEMPERATURE,
 				List.of(
-						new ReadingInput(OffsetDateTime.parse("2026-11-29T13:00:00+01:00"), 21.5),
-						new ReadingInput(OffsetDateTime.parse("2026-11-29T12:05:00Z"), 21.7)));
+						new ReadingInput(OffsetDateTime.parse("2026-11-29T13:00:00+01:00"), MetricType.TEMPERATURE, 21.5),
+						new ReadingInput(OffsetDateTime.parse("2026-11-29T12:00:00Z"), MetricType.HUMIDITY, 55.0)));
 
 		assertThat(request.toReadings()).containsExactly(
-				new Reading(Instant.parse("2026-11-29T12:00:00Z"), 21.5),
-				new Reading(Instant.parse("2026-11-29T12:05:00Z"), 21.7));
+				new Reading(Instant.parse("2026-11-29T12:00:00Z"), MetricType.TEMPERATURE, 21.5),
+				new Reading(Instant.parse("2026-11-29T12:00:00Z"), MetricType.HUMIDITY, 55.0));
 	}
 }

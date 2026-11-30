@@ -10,6 +10,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -20,6 +21,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
+@Transactional
 class ReadingApiTest {
 
 	@Autowired
@@ -29,44 +31,41 @@ class ReadingApiTest {
 	private JdbcClient jdbcClient;
 
 	@Test
-	void firstBatchStoresTheSensorAndThePoints() throws Exception {
+	void mixedMetricBatchStoresSensorMetricsAndPoints() throws Exception {
 		mockMvc.perform(post("/api/v1/readings")
 				.contentType(MediaType.APPLICATION_JSON)
 				.content("""
 						{
 						  "sensorId": "temp-monitor-3000",
-						  "metric": "TEMPERATURE",
 						  "readings": [
-						    { "recordedAt": "2026-11-29T12:00:00Z", "value": 21.5 },
-						    { "recordedAt": "2026-11-29T12:05:00Z", "value": 21.7 }
+						    { "recordedAt": "2026-11-29T12:00:00Z", "metric": "HUMIDITY", "value": 55.0 },
+						    { "recordedAt": "2026-11-29T12:00:00Z", "metric": "TEMPERATURE", "value": 21.5 }
 						  ]
 						}
 						"""))
 				.andExpect(status().isCreated());
 
-		Long sensors = jdbcClient.sql("SELECT COUNT(*) FROM sensor_metric WHERE sensor_id = 'temp-monitor-3000'")
+		Long sensorMetrics = jdbcClient.sql("SELECT COUNT(*) FROM sensor_metric WHERE sensor_id = 'temp-monitor-3000'")
 				.query(Long.class)
-				.single();
-		String metric = jdbcClient.sql("SELECT metric_type FROM sensor_metric WHERE sensor_id = 'temp-monitor-3000'")
-				.query(String.class)
 				.single();
 		Long points = jdbcClient.sql("SELECT COUNT(*) FROM metric_reading WHERE sensor_id = 'temp-monitor-3000'")
 				.query(Long.class)
 				.single();
-		Instant first = jdbcClient.sql("""
+		Instant recordedAt = jdbcClient.sql("""
 				SELECT recorded_at FROM metric_reading
-				WHERE sensor_id = 'temp-monitor-3000' AND metric_value = 21.5
+				WHERE sensor_id = 'temp-monitor-3000' AND metric_type = 'TEMPERATURE'
 				""")
 				.query(Instant.class)
 				.single();
-		assertThat(sensors).isOne();
-		assertThat(metric).isEqualTo("TEMPERATURE");
+		assertThat(sensorMetrics).isEqualTo(2);
 		assertThat(points).isEqualTo(2);
-		assertThat(first).isEqualTo(Instant.parse("2026-11-29T12:00:00Z"));
+		assertThat(recordedAt).isEqualTo(Instant.parse("2026-11-29T12:00:00Z"));
 
 		mockMvc.perform(get("/api/v1/sensors"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$[0].sensorId").value("temp-monitor-3000"))
-				.andExpect(jsonPath("$[0].metric").value("TEMPERATURE"));
+				.andExpect(jsonPath("$[0].metrics.length()").value(2))
+				.andExpect(jsonPath("$[0].metrics[0]").value("TEMPERATURE"))
+				.andExpect(jsonPath("$[0].metrics[1]").value("HUMIDITY"));
 	}
 }

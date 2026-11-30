@@ -20,22 +20,24 @@ public class ReadingService {
 		this.readings = readings;
 	}
 
-	public void create(String sensorId, MetricType metric, List<Reading> readings) {
-		validate(metric, readings);
-		this.readings.saveSensorMetric(sensorId, metric);
-		this.readings.saveReadings(sensorId, readings);
+	public void create(String sensorId, List<Reading> readings) {
+		validate(readings);
+		this.readings.saveBatch(sensorId, readings);
 	}
 
-	private static void validate(MetricType metric, List<Reading> readings) {
-		Set<Instant> seen = new HashSet<>();
+	private static void validate(List<Reading> readings) {
+		Set<MetricTimestamp> seen = new HashSet<>();
 		for (Reading reading : readings) {
-			if (metric.rejectsValue(reading.value())) {
+			if (reading.metric().rejectsValue(reading.value())) {
 				throw new InvalidReadingException("A reading value is outside the catalog rules.");
 			}
-			if (!seen.add(reading.recordedAt())) {
+			if (!seen.add(new MetricTimestamp(reading.recordedAt(), reading.metric()))) {
 				throw new InvalidReadingException(
-						"A batch contains more than one reading for the same timestamp.");
+						"A batch contains more than one reading for the same metric and timestamp.");
 			}
 		}
+	}
+
+	private record MetricTimestamp(Instant recordedAt, MetricType metric) {
 	}
 }
