@@ -16,14 +16,14 @@ import static org.mockito.Mockito.verify;
 class ReadingServiceTest {
 
 	@Test
-	void rejectsReadingOutsideMetricBoundsBeforeTouchingRepository() {
+	void rejectsReadingOutsideMetricBoundsWithAllowedRangeBeforeTouchingRepository() {
 		ReadingService service = new ReadingService(new ReadingRepository(null));
 		List<Reading> readings = List.of(
 				new Reading(Instant.parse("2026-11-29T12:00:00Z"), MetricType.HUMIDITY, 100.1));
 
 		assertThatThrownBy(() -> service.create("station-47", readings))
 				.isInstanceOf(InvalidReadingException.class)
-				.hasMessage("A reading value is outside the catalog rules.");
+				.hasMessage("HUMIDITY value 100.1 at 2026-11-29T12:00:00Z must be between 0.0 and 100.0.");
 	}
 
 	@Test
@@ -36,7 +36,7 @@ class ReadingServiceTest {
 
 		assertThatThrownBy(() -> service.create("station-47", readings))
 				.isInstanceOf(InvalidReadingException.class)
-				.hasMessage("A batch contains more than one reading for the same metric and timestamp.");
+				.hasMessage("Duplicate TEMPERATURE reading at 2026-11-29T12:00:00Z in batch.");
 	}
 
 	@Test
