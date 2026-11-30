@@ -114,3 +114,9 @@ Then you realize data-jdbc adds JPA and not just JDBC. Still it is great.
 5. The new types for time seem much more explicit and usable. Instant and OffsetDateTime makes handling timezones a charm.
 
 6. Checked exceptions became a burden? Now we should only keep them, where recovery is part of normal control flow. That sounds good on one hand (less clutter), on the other hand it breaks quite some visiblity giving chance to "forgot to handle the exception, now it shows internal on the UI".
+
+7. Test pyramid also does not hold, and honestly honeycomb makes sense - services tend to spin up faster now, and with a limited spring contexts it can work. Limited underlined a couple of times.
+
+8. ServiceConnection, ConnectionDetails, Testcontainers - spinning up docker from JVM
+
+9. Adding async by just spring.threads.virtual.enabled=true? Well done!
