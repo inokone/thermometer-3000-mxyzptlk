@@ -51,7 +51,7 @@ class QueryServiceTest {
 	@Test
 	void rejectsInvalidStatistic() {
 		QueryRequest request = request(
-				List.of("thermometer-3000"),
+				List.of(),
 				List.of(new MetricSelection(MetricType.TEMPERATURE, AggregationType.SUM)),
 				FROM,
 				TO);
@@ -63,7 +63,7 @@ class QueryServiceTest {
 
 	@Test
 	void rejectsMissingFrom() {
-		QueryRequest request = request(List.of("thermometer-3000"), temperatureAverage(), FROM, null);
+		QueryRequest request = request(List.of(), temperatureAverage(), FROM, null);
 
 		assertThatThrownBy(() -> service().query(request))
 				.isInstanceOf(InvalidQueryException.class)
@@ -73,7 +73,7 @@ class QueryServiceTest {
 	@Test
 	void rejectsTooShortRange() {
 		QueryRequest request = request(
-				List.of("thermometer-3000"),
+				List.of(),
 				temperatureAverage(),
 				Instant.parse("2026-11-29T00:00:00Z"),
 				Instant.parse("2026-11-29T23:00:00Z"));
@@ -86,7 +86,7 @@ class QueryServiceTest {
 	@Test
 	void rejectsTooLongRange() {
 		QueryRequest request = request(
-				List.of("thermometer-3000"),
+				List.of(),
 				temperatureAverage(),
 				Instant.parse("2026-10-29T00:00:00Z"),
 				Instant.parse("2026-11-30T00:00:00Z"));
