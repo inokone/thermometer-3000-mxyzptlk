@@ -59,6 +59,17 @@ export SPRING_DATASOURCE_PASSWORD=weather_metrics
 ./gradlew test
 ```
 
+### Docker build and run
+
+```bash
+docker build -t weather-metrics .
+docker run --rm -p 8080:8080 \
+  -e SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:5432/weather_metrics \
+  -e SPRING_DATASOURCE_USERNAME=weather_metrics \
+  -e SPRING_DATASOURCE_PASSWORD=weather_metrics \
+  weather-metrics
+```
+
 ## Limitations
 
 - No registration endpoint for new sensor devices, key details are stored on first occurence and validated on subseqent data sends.
@@ -117,6 +128,6 @@ Then you realize data-jdbc adds JPA and not just JDBC. Still it is great.
 
 7. Test pyramid also does not hold, and honestly honeycomb makes sense - services tend to spin up faster now, and with a limited spring contexts it can work. Limited underlined a couple of times.
 
-8. ServiceConnection, ConnectionDetails, Testcontainers - spinning up docker from JVM
+8. ServiceConnection, ConnectionDetails, Testcontainers - spinning up docker from JVM 
 
 9. Adding async by just spring.threads.virtual.enabled=true? Well done!
