@@ -70,6 +70,48 @@ docker run --rm -p 8080:8080 \
   weather-metrics
 ```
 
+### API examples
+
+Ingesting readings:
+
+- supports ingesting up to 1000 readings per call
+- metric types can be mixed in a single call
+- for the same metric type for the same timestamp a single value is allowed
+- allowed metric types: `TEMPERATURE`, `HUMIDITY`, `RAINFALL`, `WIND_SPEED`
+
+Example (ingesting a single temperature reading):
+
+```bash
+curl -X POST http://localhost:8080/api/v1/readings \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "sensorId": "thermometer-3000",
+    "readings": [
+      {"recordedAt": "2026-11-24T00:00:00Z", "metric": "TEMPERATURE", "value": 21.5}
+    ]
+  }'
+```
+
+Querying:
+
+- multiple sensors can be queried at a time (up to 100)
+- multiple metrics can be queried at a time using multiple statistics
+- available metrics: `AVG`, `MIN`, `MAX`, `SUM`
+- time range must be between 24 hours and 31 days
+
+Example (the average temperature for a sensor over a week):
+
+```bash
+curl -X POST http://localhost:8080/api/v1/queries \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "sensors": ["thermometer-3000"],
+    "metrics": [{"metric": "TEMPERATURE", "statistic": "AVG"}],
+    "from": "2026-11-23T00:00:00Z",
+    "to": "2026-11-30T00:00:00Z"
+  }'
+```
+
 ## Limitations
 
 - No registration endpoint for new sensor devices, key details are stored on first occurence and validated on subseqent data sends.
@@ -84,12 +126,6 @@ docker run --rm -p 8080:8080 \
   - Handling this is outside of the scope of this application. Splitting the application to add SQS based load leveling between data collection and data persistence would handle bursty traffic at the cost of latency for querying data.
 - No specialized timestreaming database or Postgres plugin is used.
 - CI builds the artifact, runs unit tests and static code analyzer. It should also do versioning, build docker image and deploy to Artifactory or ECR, time restrictions did not afford this.
-
-## Next steps
-
-### Handling bursty traffic
-
-### Security
 
 ## Notes
 
@@ -128,6 +164,6 @@ Then you realize data-jdbc adds JPA and not just JDBC. Still it is great.
 
 7. Test pyramid also does not hold, and honestly honeycomb makes sense - services tend to spin up faster now, and with a limited spring contexts it can work. Limited underlined a couple of times.
 
-8. ServiceConnection, ConnectionDetails, Testcontainers - spinning up docker from JVM 
+8. ServiceConnection, ConnectionDetails, Testcontainers - spinning up docker from JVM.
 
 9. Adding async by just spring.threads.virtual.enabled=true? Well done!
