@@ -21,6 +21,7 @@ public class QueryRepository {
 			  AND recorded_at < :to
 			%s
 			GROUP BY sensor_id
+			ORDER BY sensor_id
 			""";
 
 	private final JdbcClient db;
