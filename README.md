@@ -123,9 +123,11 @@ curl -X POST http://localhost:8080/api/v1/queries \
 - Adding new metric type still needs code change.
 - Bursty traffic handling
   - The exercise description mentioned "application can receive new metric values as the weather changes". That means bursty traffic can happen in an area of weather change.
-  - Handling this is outside of the scope of this application. Splitting the application to add SQS based load leveling between data collection and data persistence would handle bursty traffic at the cost of latency for querying data.
+  - Handling this is outside of the scope of this application. Splitting the application to add SQS based load leveling between data collection and data persistence would handle bursty traffic at the cost of latency for the queried data.
 - No specialized timestreaming database or Postgres plugin is used.
 - CI builds the artifact, runs unit tests and static code analyzer. It should also do versioning, build docker image and deploy to Artifactory or ECR, time restrictions did not afford this.
+- OpenAPI spec (swagger is already included, just not used) + Postman collection - both would be great exercise for an AI coding agent.
+- I usually add the top 2 levels of C4 digrams as mermaid in the README - also great exercise for an AI coding agent.
 
 ## Notes
 
