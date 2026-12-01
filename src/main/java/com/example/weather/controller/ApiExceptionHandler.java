@@ -1,6 +1,7 @@
 package com.example.weather.controller;
 
 import com.example.weather.repository.UnknownStoredMetricException;
+import com.example.weather.service.InvalidQueryException;
 import com.example.weather.service.InvalidReadingException;
 
 import org.slf4j.Logger;
@@ -17,6 +18,11 @@ public class ApiExceptionHandler {
 
 	@ExceptionHandler(InvalidReadingException.class)
 	public ProblemDetail handleInvalidReading(InvalidReadingException ex) {
+		return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+	}
+
+	@ExceptionHandler(InvalidQueryException.class)
+	public ProblemDetail handleInvalidQuery(InvalidQueryException ex) {
 		return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
 	}
 
